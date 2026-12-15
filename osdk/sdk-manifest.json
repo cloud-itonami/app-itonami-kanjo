@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kanjo-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKanjo",
+  "ontologySha256": "6546bcebb8c972a3008489dcadbe12db879f0d5ffc5ce5e37882e66adb3892f2",
+  "ontologyMetadataSha256": "5ece59e1b76113ca2cb645377a7913e3f7c4098732004d0e56b0d27971d1f559",
+  "sdkTreeSha256": "9a510f1e84fb5fbc31939ae888129643944a91582f3f722f48bbfdd95e22e8d6",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "8b8e49da2e546a5b8adb7892a8c809835e31f535064df8a5a9b4c8b50c69488f"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f8c8b7535f24259896cb715a99e2ff5c7c8157efe2bd106c44f641adbcaa8205"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "a9a825a281eabc346737dc5de201651d8a1f341160025a225d6cfee2a2ff31ee"
+    },
+    {
+      "path": "sdk/ontology/actions/assessChokepointRisk.ts",
+      "sha256": "6fc2440c601d8063fc62e6d6ee8051e9c358e1c1067d2624d6b4c17ccc4bfdf9"
+    },
+    {
+      "path": "sdk/ontology/actions/extractFinancialFacts.ts",
+      "sha256": "359f7682859c90bc495efa955da3a55eb483911407b0b5c8c1f41c4f7015e31b"
+    },
+    {
+      "path": "sdk/ontology/actions/generateIntelReport.ts",
+      "sha256": "e44233514269b971a8ee045496a2a94aea8714866064031aea427fcac407761c"
+    },
+    {
+      "path": "sdk/ontology/actions/publishConceptDictionary.ts",
+      "sha256": "d7bb3a36b72e351e69392ef951e7c4fe5ace2a975dbc23a90c5dffa35d4d4c6d"
+    },
+    {
+      "path": "sdk/ontology/actions/registerFiling.ts",
+      "sha256": "7ef26e14610d8a2bc1308dac0b0a175fac1bb816f5931f755f941d44d267bdbd"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "f5bb497a178e9df44844ec109428c0be912c4927c32ad9fda544a26b98212a05"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "6e83a3da77002bc86b523d35a34e3d34ab8c9e92ff09857dd1b78cfc779f5228"
+    },
+    {
+      "path": "sdk/ontology/objects/ConceptDictionaryEntry.ts",
+      "sha256": "f3eb6c52c8640fb1e343a0cb334fc39e68a5f4c17b0e4d85007e4f30987c2899"
+    },
+    {
+      "path": "sdk/ontology/objects/FilingRecord.ts",
+      "sha256": "3b1597765060bdff95ec3fef4ec09e74dc6b0bf26ee6189856e21e4ba4539220"
+    },
+    {
+      "path": "sdk/ontology/objects/FinancialFact.ts",
+      "sha256": "4cc9238761a685a0f907c219f6557950ce35ba0cfb5bba7ace1661b4918b77ed"
+    },
+    {
+      "path": "sdk/ontology/objects/IntelReport.ts",
+      "sha256": "1b2f2261ffb96ef10b4a6d17666aa27efab2c7fe57fb58cca34c8fa03c9d718a"
+    },
+    {
+      "path": "sdk/ontology/objects/IssuerEntity.ts",
+      "sha256": "a089ae8befc147f9b1596d7019b2dceab03795c37be3c5a944985a20b232b70a"
+    },
+    {
+      "path": "sdk/ontology/objects/SupplyChokepoint.ts",
+      "sha256": "5094e4794acac6a9f3eb7277f11c7bb2135b0f96f89bf35dece41abf96407cf2"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
