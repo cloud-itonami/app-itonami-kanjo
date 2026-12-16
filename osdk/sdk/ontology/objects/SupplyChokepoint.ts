@@ -17,31 +17,41 @@ import type {
 
 export namespace SupplyChokepoint {
   export type PropertyKeys =
-    | 'affectedIssuerCount'
+    | 'canonicalTargetId'
+    | 'chokepointId'
     | 'chokepointName'
     | 'createdAt'
+    | 'dependencyType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'geographicRegion'
     | 'governanceStatus'
-    | 'isCritical'
     | 'lastAssessedAt'
-    | 'riskSeverity'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'riskScore'
+    | 'substitutability'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly exposedIssuers: IssuerEntity.ObjectSet;
+    readonly issuerEntity: $SingleLinkAccessor<IssuerEntity>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AffectedIssuerCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly affectedIssuerCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChokepointId'
+     */
+    readonly chokepointId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -57,6 +67,12 @@ export namespace SupplyChokepoint {
     /**
      *   property status: active
      *
+     *   display name: 'DependencyType'
+     */
+    readonly dependencyType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
@@ -65,7 +81,7 @@ export namespace SupplyChokepoint {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +103,33 @@ export namespace SupplyChokepoint {
     /**
      *   property status: active
      *
-     *   display name: 'IsCritical'
-     */
-    readonly isCritical: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastAssessedAt'
      */
     readonly lastAssessedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiskSeverity'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly riskSeverity: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RiskScore'
+     */
+    readonly riskScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Substitutability'
+     */
+    readonly substitutability: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -135,17 +163,17 @@ export interface SupplyChokepoint extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SupplyChokepoint';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'chokepointId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SupplyChokepoint.ObjectSet;
     props: SupplyChokepoint.Props;
     linksType: SupplyChokepoint.Links;
     strictProps: SupplyChokepoint.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'chokepointId';
     apiName: 'SupplyChokepoint';
-    description: 'A critical dependency node in the Kabuto supply-chain graph that intersects with Kanjo financial disclosures, linking financial exposure to supply-chain risk.';
-    displayName: 'Supply Chokepoint (供給関所)';
+    description: 'A critical supply-chain dependency node that can disrupt issuer operations, shared with the kabuto supply-chain graph.';
+    displayName: 'Supply Chokepoint';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +181,30 @@ export interface SupplyChokepoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      exposedIssuers: $ObjectMetadata.Link<IssuerEntity, true>;
+      issuerEntity: $ObjectMetadata.Link<IssuerEntity, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'chokepointId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AffectedIssuerCount'
+       *   display name: 'CanonicalTargetId'
        */
-      affectedIssuerCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChokepointId'
+       */
+      chokepointId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,6 +220,12 @@ export interface SupplyChokepoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DependencyType'
+       */
+      dependencyType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
@@ -194,7 +234,7 @@ export interface SupplyChokepoint extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +256,33 @@ export interface SupplyChokepoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCritical'
-       */
-      isCritical: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastAssessedAt'
        */
       lastAssessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskSeverity'
+       *   display name: 'OntologyVerificationState'
        */
-      riskSeverity: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RiskScore'
+       */
+      riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Substitutability'
+       */
+      substitutability: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +298,7 @@ export interface SupplyChokepoint extends $ObjectTypeDefinition {
     };
     rid: 'ri.SupplyChokepoint';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'chokepointId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +308,7 @@ export const SupplyChokepoint = {
   type: 'object',
   apiName: 'SupplyChokepoint',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'chokepointId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SupplyChokepoint',

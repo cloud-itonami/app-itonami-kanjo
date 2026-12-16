@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kanjo")
   (:iri-base "https://itonami.cloud/ns/kanjo-financial-disclosure-graph#")
-
-  (class :kanjo-financial-disclosure-graph/FilingRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:kanjo-financial-disclosure-graph/DomainGovernedArtifact])
-    (:primary-key :kanjo-financial-disclosure-graph/entityId)
-    (:required [:kanjo-financial-disclosure-graph/entityId :kanjo-financial-disclosure-graph/regulatorCode :kanjo-financial-disclosure-graph/formType :kanjo-financial-disclosure-graph/filingDate :kanjo-financial-disclosure-graph/accessionNumber :kanjo-financial-disclosure-graph/jurisdiction :kanjo-financial-disclosure-graph/isVerified])
-    (:invariant "Every FilingRecord must have a non-null regulatorCode, formType, and filingDate; accessionNumber must be unique across all filings from the")
-    (:meaning "Data integrity guard"))
-
-  (class :kanjo-financial-disclosure-graph/FinancialFact
-    (:extends [:kotoba/Resource])
-    (:implements [:kanjo-financial-disclosure-graph/DomainGovernedArtifact])
-    (:primary-key :kanjo-financial-disclosure-graph/entityId)
-    (:required [:kanjo-financial-disclosure-graph/entityId :kanjo-financial-disclosure-graph/canonicalConcept :kanjo-financial-disclosure-graph/reportedValue :kanjo-financial-disclosure-graph/reportedCurrency :kanjo-financial-disclosure-graph/normalizedValue :kanjo-financial-disclosure-graph/fiscalPeriod :kanjo-financial-disclosure-graph/statementType])
-    (:invariant "Every FinancialFact must map to exactly one active ConceptDictionaryEntry; normalizedValue must be non-null when reportedCurrency differs fr")
-    (:meaning "Cross-GAAP comparability guard"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kanjo-financial-disclosure-graph/IssuerEntity
     (:extends [:kotoba/Resource])
-    (:implements [:kanjo-financial-disclosure-graph/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kanjo-financial-disclosure-graph/entityId)
-    (:required [:kanjo-financial-disclosure-graph/entityId :kanjo-financial-disclosure-graph/legalName :kanjo-financial-disclosure-graph/tickerSymbol :kanjo-financial-disclosure-graph/cikCode :kanjo-financial-disclosure-graph/seiCode :kanjo-financial-disclosure-graph/listingExchange :kanjo-financial-disclosure-graph/incorporationDate])
-    (:invariant "Each IssuerEntity must have at least one of cikCode or seiCode; tickerSymbol must be unique among non-delisted issuers on the same listingEx")
-    (:meaning "Entity resolution guard"))
+    (:required [:kanjo-financial-disclosure-graph/entityId :kanjo-financial-disclosure-graph/legalName :kanjo-financial-disclosure-graph/tickerSymbol :kanjo-financial-disclosure-graph/exchangeCode :kanjo-financial-disclosure-graph/jurisdiction :kanjo-financial-disclosure-graph/isicCode :kanjo-financial-disclosure-graph/filingCount])
+    (:invariant "Every IssuerEntity must have at least one FilingRecord linked via issuerFiling; tickerSymbol and exchangeCode must be non-empty.")
+    (:meaning "Root entity representing a publicly listed company in the org.corp.* id space, shared with kabuto and toritate."))
 
-  (class :kanjo-financial-disclosure-graph/ConceptDictionaryEntry
+  (class :kanjo-financial-disclosure-graph/FilingRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kanjo-financial-disclosure-graph/DomainGovernedArtifact])
-    (:primary-key :kanjo-financial-disclosure-graph/entityId)
-    (:required [:kanjo-financial-disclosure-graph/entityId :kanjo-financial-disclosure-graph/conceptKey :kanjo-financial-disclosure-graph/displayName :kanjo-financial-disclosure-graph/description :kanjo-financial-disclosure-graph/sourceGaapTags :kanjo-financial-disclosure-graph/version :kanjo-financial-disclosure-graph/isActive])
-    (:invariant "ConceptDictionaryEntry.version must be monotonically increasing per conceptKey; only one entry per conceptKey may have isActive=true.")
-    (:meaning "Dictionary versioning guard"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kanjo-financial-disclosure-graph/filingId)
+    (:required [:kanjo-financial-disclosure-graph/filingId :kanjo-financial-disclosure-graph/formType :kanjo-financial-disclosure-graph/sourceRegistry :kanjo-financial-disclosure-graph/filingDate :kanjo-financial-disclosure-graph/fiscalPeriodEnd :kanjo-financial-disclosure-graph/currencyCode :kanjo-financial-disclosure-graph/isVerified :kanjo-financial-disclosure-graph/entityId :kanjo-financial-disclosure-graph/reportId])
+    (:invariant "validationDigest must be a valid SHA-256 hex string; filingDate must precede or equal the current timestamp; sourceRegistry must be one of S")
+    (:meaning "Primary disclosure artifact from an authoritative regulatory source, content-addressed as a kotoba Datom."))
 
-  (class :kanjo-financial-disclosure-graph/IntelReport
+  (class :kanjo-financial-disclosure-graph/FinancialFact
     (:extends [:kotoba/Resource])
-    (:implements [:kanjo-financial-disclosure-graph/DomainGovernedArtifact])
-    (:primary-key :kanjo-financial-disclosure-graph/entityId)
-    (:required [:kanjo-financial-disclosure-graph/entityId :kanjo-financial-disclosure-graph/reportTitle :kanjo-financial-disclosure-graph/reportType :kanjo-financial-disclosure-graph/generatedAt :kanjo-financial-disclosure-graph/confidenceScore :kanjo-financial-disclosure-graph/isPublished :kanjo-financial-disclosure-graph/summaryText])
-    (:invariant "Every IntelReport must reference at least one FinancialFact via the reportAnalyzesFacts link; confidenceScore must be in the range [0.0, 1.0")
-    (:meaning "Report traceability guard"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kanjo-financial-disclosure-graph/factId)
+    (:required [:kanjo-financial-disclosure-graph/factId :kanjo-financial-disclosure-graph/canonicalConcept :kanjo-financial-disclosure-graph/sourceConcept :kanjo-financial-disclosure-graph/statementType :kanjo-financial-disclosure-graph/valueAmount :kanjo-financial-disclosure-graph/unitOfMeasure :kanjo-financial-disclosure-graph/periodStart :kanjo-financial-disclosure-graph/filingId])
+    (:invariant "canonicalConcept must resolve to an existing ConceptDictionaryEntry; valueAmount must be non-null; periodStart must be strictly before perio")
+    (:meaning "Normalized financial line item mapped to a canonical kotoba concept across JP-GAAP, US-GAAP, and IFRS."))
 
   (class :kanjo-financial-disclosure-graph/SupplyChokepoint
     (:extends [:kotoba/Resource])
-    (:implements [:kanjo-financial-disclosure-graph/DomainGovernedArtifact])
-    (:primary-key :kanjo-financial-disclosure-graph/entityId)
-    (:required [:kanjo-financial-disclosure-graph/entityId :kanjo-financial-disclosure-graph/chokepointName :kanjo-financial-disclosure-graph/riskSeverity :kanjo-financial-disclosure-graph/affectedIssuerCount :kanjo-financial-disclosure-graph/lastAssessedAt :kanjo-financial-disclosure-graph/isCritical :kanjo-financial-disclosure-graph/geographicRegion])
-    (:invariant "SupplyChokepoint.affectedIssuerCount must equal the count of distinct IssuerEntity records linked via chokepointExposesIssuer; riskSeverity")
-    (:meaning "Supply-chain cross-reference guard"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kanjo-financial-disclosure-graph/chokepointId)
+    (:required [:kanjo-financial-disclosure-graph/chokepointId :kanjo-financial-disclosure-graph/chokepointName :kanjo-financial-disclosure-graph/dependencyType :kanjo-financial-disclosure-graph/riskScore :kanjo-financial-disclosure-graph/geographicRegion :kanjo-financial-disclosure-graph/substitutability :kanjo-financial-disclosure-graph/lastAssessedAt :kanjo-financial-disclosure-graph/entityId])
+    (:invariant "riskScore must be in [0.0, 1.0]; substitutability must be in [0.0, 1.0]; isCritical is true when riskScore >= 0.7.")
+    (:meaning "Critical supply-chain dependency node shared with the kabuto supply-chain graph, assessing disruption risk to issuer operations."))
 
-  (relation :kanjo-financial-disclosure-graph/issuerFilesFiling
+  (class :kanjo-financial-disclosure-graph/IntelReport
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kanjo-financial-disclosure-graph/reportId)
+    (:required [:kanjo-financial-disclosure-graph/reportId :kanjo-financial-disclosure-graph/reportTitle :kanjo-financial-disclosure-graph/reportBody :kanjo-financial-disclosure-graph/generatedAt :kanjo-financial-disclosure-graph/factCount :kanjo-financial-disclosure-graph/chokepointCount :kanjo-financial-disclosure-graph/isPublished])
+    (:invariant "isPublished must be false until publish-intel-report action completes; publicationDigest must be non-empty when isPublished is true; factCou")
+    (:meaning "Synthesized intelligence artifact combining financial facts, filings, and chokepoint risks into a publishable disclosure."))
+
+  (class :kanjo-financial-disclosure-graph/ConceptDictionaryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kanjo-financial-disclosure-graph/entryId)
+    (:required [:kanjo-financial-disclosure-graph/entryId :kanjo-financial-disclosure-graph/canonicalConcept :kanjo-financial-disclosure-graph/sourceGaap :kanjo-financial-disclosure-graph/sourceTag :kanjo-financial-disclosure-graph/mappingConfidence :kanjo-financial-disclosure-graph/isAutoMapped :kanjo-financial-disclosure-graph/lastMappedAt :kanjo-financial-disclosure-graph/factId])
+    (:invariant "mappingConfidence must be in [0.0, 1.0]; canonicalConcept must follow org.corp.* namespace; isAutoMapped entries with mappingConfidence < 0.")
+    (:meaning "Canonical XBRL-to-kotoba concept mapping enabling cross-GAAP financial data reconciliation."))
+
+  (relation :kanjo-financial-disclosure-graph/issuerFiling
     (:from :kanjo-financial-disclosure-graph/IssuerEntity)
     (:to :kanjo-financial-disclosure-graph/FilingRecord)
     (:foreign-key :kanjo-financial-disclosure-graph/entityId))
 
-  (relation :kanjo-financial-disclosure-graph/filingContainsFact
+  (relation :kanjo-financial-disclosure-graph/filingFinancialFact
     (:from :kanjo-financial-disclosure-graph/FilingRecord)
     (:to :kanjo-financial-disclosure-graph/FinancialFact)
-    (:foreign-key :kanjo-financial-disclosure-graph/entityId))
+    (:foreign-key :kanjo-financial-disclosure-graph/filingId))
 
-  (relation :kanjo-financial-disclosure-graph/factMapsToConcept
+  (relation :kanjo-financial-disclosure-graph/financialFactConceptMapping
     (:from :kanjo-financial-disclosure-graph/FinancialFact)
     (:to :kanjo-financial-disclosure-graph/ConceptDictionaryEntry)
+    (:foreign-key :kanjo-financial-disclosure-graph/factId))
+
+  (relation :kanjo-financial-disclosure-graph/issuerChokepointExposure
+    (:from :kanjo-financial-disclosure-graph/IssuerEntity)
+    (:to :kanjo-financial-disclosure-graph/SupplyChokepoint)
     (:foreign-key :kanjo-financial-disclosure-graph/entityId))
 
-  (relation :kanjo-financial-disclosure-graph/reportAnalyzesFacts
+  (relation :kanjo-financial-disclosure-graph/intelReportSourceFiling
     (:from :kanjo-financial-disclosure-graph/IntelReport)
-    (:to :kanjo-financial-disclosure-graph/FinancialFact)
-    (:foreign-key :kanjo-financial-disclosure-graph/entityId))
+    (:to :kanjo-financial-disclosure-graph/FilingRecord)
+    (:foreign-key :kanjo-financial-disclosure-graph/reportId))
 
-  (relation :kanjo-financial-disclosure-graph/chokepointExposesIssuer
-    (:from :kanjo-financial-disclosure-graph/SupplyChokepoint)
-    (:to :kanjo-financial-disclosure-graph/IssuerEntity)
-    (:foreign-key :kanjo-financial-disclosure-graph/entityId))
+  (cross-relation :kanjo-financial-disclosure-graph/kanjoFinancialDisclosureGraphToRepositoryAnchor
+    (:from :kanjo-financial-disclosure-graph/IssuerEntity)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kanjo-financial-disclosure-graph/repositoryAnchorId))
+
+  (cross-relation :kanjo-financial-disclosure-graph/kanjoFinancialDisclosureGraphToCanonicalParent
+    (:from :kanjo-financial-disclosure-graph/IssuerEntity)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kanjo-financial-disclosure-graph/canonicalTargetId))
 
   (action :kanjo-financial-disclosure-graph/register-filing
     (:target :kanjo-financial-disclosure-graph/FilingRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Ingest a new regulatory filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM and register it as a content-addressed Kotoba Datom."))
+    (:meaning "Registers a new primary disclosure filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM, computing the validation digest and setting egress posture."))
 
   (action :kanjo-financial-disclosure-graph/extract-financial-facts
     (:target :kanjo-financial-disclosure-graph/FinancialFact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Parse XBRL line items from a registered filing and create normalized FinancialFact Datoms mapped to canonical Kotoba concepts."))
-
-  (action :kanjo-financial-disclosure-graph/publish-concept-dictionary
-    (:target :kanjo-financial-disclosure-graph/ConceptDictionaryEntry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Publish or update a version of the canonical concept dictionary, ensuring JP-GAAP, US-GAAP, and IFRS tag mappings remain current."))
-
-  (action :kanjo-financial-disclosure-graph/generate-intel-report
-    (:target :kanjo-financial-disclosure-graph/IntelReport)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Run analytical methods (trend analysis, anomaly detection, peer comparison) over ingested financial facts and produce a new IntelReport."))
+    (:meaning "Parses XBRL data from a registered filing and extracts each line item as a normalized FinancialFact, applying concept dictionary mappings for cross-GAAP reconciliation."))
 
   (action :kanjo-financial-disclosure-graph/assess-chokepoint-risk
     (:target :kanjo-financial-disclosure-graph/SupplyChokepoint)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Re-evaluate the risk severity and issuer exposure for a supply chokepoint by cross-referencing Kabuto dependency-graph data with Kanjo financial disclosures."))
+    (:meaning "Recomputes the risk score for a supply chokepoint based on issuer exposure concentration, substitutability analysis, and geographic risk factors."))
+
+  (action :kanjo-financial-disclosure-graph/generate-intel-report
+    (:target :kanjo-financial-disclosure-graph/IntelReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Synthesizes financial facts, filing records, and chokepoint risk assessments into a structured intelligence report for a given issuer entity."))
+
+  (action :kanjo-financial-disclosure-graph/publish-concept-dictionary
+    (:target :kanjo-financial-disclosure-graph/ConceptDictionaryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a batch of concept dictionary entries to the kotoba mesh, making canonical XBRL-to-kotoba mappings available to downstream consumers."))
+
+  (action :kanjo-financial-disclosure-graph/publish-intel-report
+    (:target :kanjo-financial-disclosure-graph/IntelReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a generated intel report via the autonomous self-publish pipeline (ADR-2606032000), computing the publication digest and marking the report as published."))
 
 )

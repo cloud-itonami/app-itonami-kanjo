@@ -2,7 +2,7 @@
   "actionTypes": {
     "assess-chokepoint-risk": {
       "apiName": "assess-chokepoint-risk",
-      "description": "Re-evaluate the risk severity and issuer exposure for a supply chokepoint by cross-referencing Kabuto dependency-graph data with Kanjo financial disclosures.",
+      "description": "Recomputes the risk score for a supply chokepoint based on issuer exposure concentration, substitutability analysis, and geographic risk factors.",
       "displayName": "Assess Chokepoint Risk",
       "operations": [
         {
@@ -11,12 +11,21 @@
         }
       ],
       "parameters": {
-        "affectedIssuerCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AffectedIssuerCount",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chokepointId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChokepointId",
           "required": true,
           "typeClasses": []
         },
@@ -38,6 +47,15 @@
           "required": true,
           "typeClasses": []
         },
+        "dependencyType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DependencyType",
+          "required": true,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
@@ -53,7 +71,7 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -127,15 +145,6 @@
             }
           }
         },
-        "isCritical": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsCritical",
-          "required": false,
-          "typeClasses": []
-        },
         "lastAssessedAt": {
           "dataType": {
             "type": "timestamp"
@@ -145,13 +154,40 @@
           "required": false,
           "typeClasses": []
         },
-        "riskSeverity": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RiskSeverity",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "riskScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "RiskScore",
           "required": true,
+          "typeClasses": []
+        },
+        "substitutability": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Substitutability",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -178,7 +214,7 @@
     },
     "extract-financial-facts": {
       "apiName": "extract-financial-facts",
-      "description": "Parse XBRL line items from a registered filing and create normalized FinancialFact Datoms mapped to canonical Kotoba concepts.",
+      "description": "Parses XBRL data from a registered filing and extracts each line item as a normalized FinancialFact, applying concept dictionary mappings for cross-GAAP reconciliation.",
       "displayName": "Extract Financial Facts",
       "operations": [
         {
@@ -196,6 +232,15 @@
           "required": true,
           "typeClasses": []
         },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -211,15 +256,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -250,12 +286,21 @@
             }
           }
         },
-        "fiscalPeriod": {
+        "factId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FiscalPeriod",
+          "displayName": "FactId",
+          "required": true,
+          "typeClasses": []
+        },
+        "filingId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FilingId",
           "required": false,
           "typeClasses": []
         },
@@ -294,30 +339,39 @@
             }
           }
         },
-        "normalizedValue": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "NormalizedValue",
-          "required": false,
-          "typeClasses": []
-        },
-        "reportedCurrency": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReportedCurrency",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "reportedValue": {
+        "periodStart": {
           "dataType": {
-            "type": "double"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "ReportedValue",
+          "displayName": "PeriodStart",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceConcept": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceConcept",
           "required": true,
           "typeClasses": []
         },
@@ -327,6 +381,15 @@
           },
           "description": "",
           "displayName": "StatementType",
+          "required": true,
+          "typeClasses": []
+        },
+        "unitOfMeasure": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "UnitOfMeasure",
           "required": false,
           "typeClasses": []
         },
@@ -347,6 +410,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "valueAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ValueAmount",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.extract-financial-facts",
@@ -354,8 +426,8 @@
     },
     "generate-intel-report": {
       "apiName": "generate-intel-report",
-      "description": "Run analytical methods (trend analysis, anomaly detection, peer comparison) over ingested financial facts and produce a new IntelReport.",
-      "displayName": "Generate Intelligence Report",
+      "description": "Synthesizes financial facts, filing records, and chokepoint risk assessments into a structured intelligence report for a given issuer entity.",
+      "displayName": "Generate Intel Report",
       "operations": [
         {
           "objectTypeApiName": "IntelReport",
@@ -363,12 +435,21 @@
         }
       ],
       "parameters": {
-        "confidenceScore": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ConfidenceScore",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chokepointCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ChokepointCount",
           "required": false,
           "typeClasses": []
         },
@@ -387,15 +468,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -425,6 +497,15 @@
               }
             }
           }
+        },
+        "factCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "FactCount",
+          "required": false,
+          "typeClasses": []
         },
         "generatedAt": {
           "dataType": {
@@ -479,6 +560,33 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reportBody": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportBody",
+          "required": true,
+          "typeClasses": []
+        },
+        "reportId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportId",
+          "required": true,
+          "typeClasses": []
+        },
         "reportTitle": {
           "dataType": {
             "type": "string"
@@ -488,21 +596,12 @@
           "required": true,
           "typeClasses": []
         },
-        "reportType": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReportType",
-          "required": true,
-          "typeClasses": []
-        },
-        "summaryText": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SummaryText",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -530,7 +629,7 @@
     },
     "publish-concept-dictionary": {
       "apiName": "publish-concept-dictionary",
-      "description": "Publish or update a version of the canonical concept dictionary, ensuring JP-GAAP, US-GAAP, and IFRS tag mappings remain current.",
+      "description": "Publishes a batch of concept dictionary entries to the kotoba mesh, making canonical XBRL-to-kotoba mappings available to downstream consumers.",
       "displayName": "Publish Concept Dictionary",
       "operations": [
         {
@@ -539,13 +638,22 @@
         }
       ],
       "parameters": {
-        "conceptKey": {
+        "canonicalConcept": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConceptKey",
+          "displayName": "CanonicalConcept",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -554,24 +662,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "description": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Description",
-          "required": true,
-          "typeClasses": []
-        },
-        "displayName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DisplayName",
           "required": true,
           "typeClasses": []
         },
@@ -584,12 +674,12 @@
           "required": true,
           "typeClasses": []
         },
-        "entityId": {
+        "entryId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntityId",
+          "displayName": "EntryId",
           "required": true,
           "typeClasses": []
         },
@@ -619,6 +709,15 @@
               }
             }
           }
+        },
+        "factId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FactId",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -655,22 +754,67 @@
             }
           }
         },
-        "isActive": {
+        "isAutoMapped": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsAutoMapped",
           "required": false,
           "typeClasses": []
         },
-        "sourceGaapTags": {
+        "lastMappedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastMappedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "mappingConfidence": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "MappingConfidence",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceGaapTags",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceGaap": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceGaap",
+          "required": true,
+          "typeClasses": []
+        },
+        "sourceTag": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceTag",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -690,37 +834,37 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "version": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "Version",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.publish-concept-dictionary",
       "status": "ACTIVE"
     },
-    "register-filing": {
-      "apiName": "register-filing",
-      "description": "Ingest a new regulatory filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM and register it as a content-addressed Kotoba Datom.",
-      "displayName": "Register Filing",
+    "publish-intel-report": {
+      "apiName": "publish-intel-report",
+      "description": "Publishes a generated intel report via the autonomous self-publish pipeline (ADR-2606032000), computing the publication digest and marking the report as published.",
+      "displayName": "Publish Intel Report",
       "operations": [
         {
-          "objectTypeApiName": "FilingRecord",
+          "objectTypeApiName": "IntelReport",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "accessionNumber": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AccessionNumber",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chokepointCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ChokepointCount",
           "required": false,
           "typeClasses": []
         },
@@ -742,13 +886,216 @@
           "required": true,
           "typeClasses": []
         },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "factCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "FactCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "generatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "GeneratedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isPublished": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsPublished",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reportBody": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportBody",
+          "required": true,
+          "typeClasses": []
+        },
+        "reportId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportId",
+          "required": true,
+          "typeClasses": []
+        },
+        "reportTitle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportTitle",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.publish-intel-report",
+      "status": "ACTIVE"
+    },
+    "register-filing": {
+      "apiName": "register-filing",
+      "description": "Registers a new primary disclosure filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM, computing the validation digest and setting egress posture.",
+      "displayName": "Register Filing",
+      "operations": [
+        {
+          "objectTypeApiName": "FilingRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "currencyCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CurrencyCode",
+          "required": false,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
         "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -785,6 +1132,24 @@
           "description": "",
           "displayName": "FilingDate",
           "required": true,
+          "typeClasses": []
+        },
+        "filingId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FilingId",
+          "required": true,
+          "typeClasses": []
+        },
+        "fiscalPeriodEnd": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FiscalPeriodEnd",
+          "required": false,
           "typeClasses": []
         },
         "formType": {
@@ -840,21 +1205,39 @@
           "required": false,
           "typeClasses": []
         },
-        "jurisdiction": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Jurisdiction",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "regulatorCode": {
+        "reportId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RegulatorCode",
+          "displayName": "ReportId",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceRegistry": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceRegistry",
           "required": true,
           "typeClasses": []
         },
@@ -883,117 +1266,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kanjo under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ConceptDictionaryEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1005,8 +1380,8 @@
           "apiName": "financialFact",
           "cardinality": "ONE",
           "displayName": "financialFact",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FinancialFact.fact-maps-to-concept.ConceptDictionaryEntry",
+          "foreignKeyPropertyApiName": "factId",
+          "linkTypeRid": "ri.FinancialFact.financial-fact-concept-mapping.ConceptDictionaryEntry",
           "objectTypeApiName": "FinancialFact",
           "status": "ACTIVE"
         }
@@ -1015,22 +1390,34 @@
         "aliases": [],
         "apiName": "ConceptDictionaryEntry",
         "datasources": [],
-        "description": "A canonical Kotoba concept definition that maps raw XBRL tags from multiple GAAP frameworks to a single normalized concept.",
-        "displayName": "Concept Dictionary Entry (概念辞書)",
+        "description": "A canonical concept mapping entry that normalizes source-specific XBRL tags to a unified kotoba concept namespace.",
+        "displayName": "Concept Dictionary Entry",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "entryId",
         "properties": {
-          "conceptKey": {
+          "canonicalConcept": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConceptKey",
-            "rid": "ri.ConceptDictionaryEntry.conceptKey",
+            "displayName": "CanonicalConcept",
+            "rid": "ri.ConceptDictionaryEntry.canonicalConcept",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ConceptDictionaryEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1049,30 +1436,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "description": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Description",
-            "rid": "ri.ConceptDictionaryEntry.description",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "displayName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DisplayName",
-            "rid": "ri.ConceptDictionaryEntry.displayName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
@@ -1085,12 +1448,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
+          "entryId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
-            "rid": "ri.ConceptDictionaryEntry.entityId",
+            "displayName": "EntryId",
+            "rid": "ri.ConceptDictionaryEntry.entryId",
             "status": {
               "type": "active"
             },
@@ -1109,6 +1472,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "factId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FactId",
+            "rid": "ri.ConceptDictionaryEntry.factId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1121,24 +1496,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isAutoMapped": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.ConceptDictionaryEntry.isActive",
+            "displayName": "IsAutoMapped",
+            "rid": "ri.ConceptDictionaryEntry.isAutoMapped",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceGaapTags": {
+          "lastMappedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastMappedAt",
+            "rid": "ri.ConceptDictionaryEntry.lastMappedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "mappingConfidence": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "MappingConfidence",
+            "rid": "ri.ConceptDictionaryEntry.mappingConfidence",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceGaapTags",
-            "rid": "ri.ConceptDictionaryEntry.sourceGaapTags",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ConceptDictionaryEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ConceptDictionaryEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceGaap": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceGaap",
+            "rid": "ri.ConceptDictionaryEntry.sourceGaap",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceTag": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceTag",
+            "rid": "ri.ConceptDictionaryEntry.sourceTag",
             "status": {
               "type": "active"
             },
@@ -1168,30 +1603,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "version": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "Version",
-            "rid": "ri.ConceptDictionaryEntry.version",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ConceptDictionaryEntry",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "entryId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "FilingRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1204,7 +1627,7 @@
           "cardinality": "ONE",
           "displayName": "issuerEntity",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IssuerEntity.issuer-files-filing.FilingRecord",
+          "linkTypeRid": "ri.IssuerEntity.issuer-filing.FilingRecord",
           "objectTypeApiName": "IssuerEntity",
           "status": "ACTIVE"
         },
@@ -1212,8 +1635,17 @@
           "apiName": "financialFacts",
           "cardinality": "MANY",
           "displayName": "financialFacts",
-          "linkTypeRid": "ri.FilingRecord.filing-contains-fact.FinancialFact",
+          "linkTypeRid": "ri.FilingRecord.filing-financial-fact.FinancialFact",
           "objectTypeApiName": "FinancialFact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "intelReport",
+          "cardinality": "ONE",
+          "displayName": "intelReport",
+          "foreignKeyPropertyApiName": "reportId",
+          "linkTypeRid": "ri.IntelReport.intel-report-source-filing.FilingRecord",
+          "objectTypeApiName": "IntelReport",
           "status": "ACTIVE"
         }
       ],
@@ -1221,22 +1653,22 @@
         "aliases": [],
         "apiName": "FilingRecord",
         "datasources": [],
-        "description": "A primary regulatory filing (10-K, 20-Q, 20-F, 有価証券報告書, etc.) submitted by a listed company to a securities regulator.",
-        "displayName": "Filing Record (提出書)",
+        "description": "A primary disclosure filing (10-K, 20-Q, 20-F, 有価証券報告書, etc.) registered from an authoritative source.",
+        "displayName": "Filing Record",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "filingId",
         "properties": {
-          "accessionNumber": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AccessionNumber",
-            "rid": "ri.FilingRecord.accessionNumber",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FilingRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1249,6 +1681,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.FilingRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currencyCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CurrencyCode",
+            "rid": "ri.FilingRecord.currencyCode",
             "status": {
               "type": "active"
             },
@@ -1303,6 +1747,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "filingId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FilingId",
+            "rid": "ri.FilingRecord.filingId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "fiscalPeriodEnd": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FiscalPeriodEnd",
+            "rid": "ri.FilingRecord.fiscalPeriodEnd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "formType": {
             "dataType": {
               "type": "string"
@@ -1339,24 +1807,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "jurisdiction": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Jurisdiction",
-            "rid": "ri.FilingRecord.jurisdiction",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FilingRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "regulatorCode": {
+          "reportId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RegulatorCode",
-            "rid": "ri.FilingRecord.regulatorCode",
+            "displayName": "ReportId",
+            "rid": "ri.FilingRecord.reportId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FilingRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceRegistry": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceRegistry",
+            "rid": "ri.FilingRecord.sourceRegistry",
             "status": {
               "type": "active"
             },
@@ -1390,14 +1882,14 @@
         },
         "rid": "ri.FilingRecord",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "filingId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "FinancialFact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1409,26 +1901,17 @@
           "apiName": "filingRecord",
           "cardinality": "ONE",
           "displayName": "filingRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FilingRecord.filing-contains-fact.FinancialFact",
+          "foreignKeyPropertyApiName": "filingId",
+          "linkTypeRid": "ri.FilingRecord.filing-financial-fact.FinancialFact",
           "objectTypeApiName": "FilingRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "conceptEntries",
+          "apiName": "conceptMappings",
           "cardinality": "MANY",
-          "displayName": "conceptEntries",
-          "linkTypeRid": "ri.FinancialFact.fact-maps-to-concept.ConceptDictionaryEntry",
+          "displayName": "conceptMappings",
+          "linkTypeRid": "ri.FinancialFact.financial-fact-concept-mapping.ConceptDictionaryEntry",
           "objectTypeApiName": "ConceptDictionaryEntry",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "intelReport",
-          "cardinality": "ONE",
-          "displayName": "intelReport",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IntelReport.report-analyzes-facts.FinancialFact",
-          "objectTypeApiName": "IntelReport",
           "status": "ACTIVE"
         }
       ],
@@ -1436,15 +1919,15 @@
         "aliases": [],
         "apiName": "FinancialFact",
         "datasources": [],
-        "description": "A single normalized line-item from a financial statement, mapped to a canonical Kotoba concept so that JP-GAAP, US-GAAP, and IFRS values are comparable.",
-        "displayName": "Financial Fact (財務事実)",
+        "description": "A single normalized line item from a financial statement, mapped to a canonical kotoba concept across JP-GAAP, US-GAAP, and IFRS.",
+        "displayName": "Financial Fact",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "factId",
         "properties": {
           "canonicalConcept": {
             "dataType": {
@@ -1452,6 +1935,18 @@
             },
             "displayName": "CanonicalConcept",
             "rid": "ri.FinancialFact.canonicalConcept",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FinancialFact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1482,18 +1977,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.FinancialFact.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1506,12 +1989,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fiscalPeriod": {
+          "factId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FiscalPeriod",
-            "rid": "ri.FinancialFact.fiscalPeriod",
+            "displayName": "FactId",
+            "rid": "ri.FinancialFact.factId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "filingId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FilingId",
+            "rid": "ri.FinancialFact.filingId",
             "status": {
               "type": "active"
             },
@@ -1530,36 +2025,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "normalizedValue": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "NormalizedValue",
-            "rid": "ri.FinancialFact.normalizedValue",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "reportedCurrency": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReportedCurrency",
-            "rid": "ri.FinancialFact.reportedCurrency",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FinancialFact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportedValue": {
+          "periodStart": {
             "dataType": {
-              "type": "double"
+              "type": "timestamp"
             },
-            "displayName": "ReportedValue",
-            "rid": "ri.FinancialFact.reportedValue",
+            "displayName": "PeriodStart",
+            "rid": "ri.FinancialFact.periodStart",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FinancialFact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceConcept": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceConcept",
+            "rid": "ri.FinancialFact.sourceConcept",
             "status": {
               "type": "active"
             },
@@ -1572,6 +2079,18 @@
             },
             "displayName": "StatementType",
             "rid": "ri.FinancialFact.statementType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "unitOfMeasure": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "UnitOfMeasure",
+            "rid": "ri.FinancialFact.unitOfMeasure",
             "status": {
               "type": "active"
             },
@@ -1601,18 +2120,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "valueAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ValueAmount",
+            "rid": "ri.FinancialFact.valueAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.FinancialFact",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "factId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "IntelReport": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1621,11 +2152,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "analyzedFacts",
+          "apiName": "sourceFilings",
           "cardinality": "MANY",
-          "displayName": "analyzedFacts",
-          "linkTypeRid": "ri.IntelReport.report-analyzes-facts.FinancialFact",
-          "objectTypeApiName": "FinancialFact",
+          "displayName": "sourceFilings",
+          "linkTypeRid": "ri.IntelReport.intel-report-source-filing.FilingRecord",
+          "objectTypeApiName": "FilingRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1633,22 +2164,34 @@
         "aliases": [],
         "apiName": "IntelReport",
         "datasources": [],
-        "description": "An analytical report generated by Kanjo from ingested financial facts, summarizing trends, anomalies, or cross-entity comparisons.",
-        "displayName": "Intelligence Report (インテリジェンス報告)",
+        "description": "A generated intelligence report synthesizing financial facts, filing records, and chokepoint risks into a publishable disclosure artifact.",
+        "displayName": "Intel Report",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "reportId",
         "properties": {
-          "confidenceScore": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ConfidenceScore",
-            "rid": "ri.IntelReport.confidenceScore",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IntelReport.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chokepointCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ChokepointCount",
+            "rid": "ri.IntelReport.chokepointCount",
             "status": {
               "type": "active"
             },
@@ -1679,24 +2222,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.IntelReport.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.IntelReport.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "factCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FactCount",
+            "rid": "ri.IntelReport.factCount",
             "status": {
               "type": "active"
             },
@@ -1739,6 +2282,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IntelReport.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reportBody": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReportBody",
+            "rid": "ri.IntelReport.reportBody",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reportId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReportId",
+            "rid": "ri.IntelReport.reportId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "reportTitle": {
             "dataType": {
               "type": "string"
@@ -1751,24 +2330,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReportType",
-            "rid": "ri.IntelReport.reportType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "summaryText": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SummaryText",
-            "rid": "ri.IntelReport.summaryText",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IntelReport.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1802,14 +2369,14 @@
         },
         "rid": "ri.IntelReport",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "reportId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "IssuerEntity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1821,17 +2388,34 @@
           "apiName": "filingRecords",
           "cardinality": "MANY",
           "displayName": "filingRecords",
-          "linkTypeRid": "ri.IssuerEntity.issuer-files-filing.FilingRecord",
+          "linkTypeRid": "ri.IssuerEntity.issuer-filing.FilingRecord",
           "objectTypeApiName": "FilingRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "supplyChokepoint",
-          "cardinality": "ONE",
-          "displayName": "supplyChokepoint",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SupplyChokepoint.chokepoint-exposes-issuer.IssuerEntity",
+          "apiName": "chokepointExposures",
+          "cardinality": "MANY",
+          "displayName": "chokepointExposures",
+          "linkTypeRid": "ri.IssuerEntity.issuer-chokepoint-exposure.SupplyChokepoint",
           "objectTypeApiName": "SupplyChokepoint",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kanjo-financial-disclosure-graph-to-repository-anchor.IssuerEntity",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kanjo-financial-disclosure-graph-to-canonical-parent.IssuerEntity",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1839,8 +2423,8 @@
         "aliases": [],
         "apiName": "IssuerEntity",
         "datasources": [],
-        "description": "A publicly listed company that files regulatory disclosures, identified by its exchange listing and CIK/SEI code.",
-        "displayName": "Issuer Entity (発行者)",
+        "description": "A publicly listed company whose financial statements are ingested from primary disclosure filings.",
+        "displayName": "Issuer Entity",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1849,12 +2433,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "cikCode": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CikCode",
-            "rid": "ri.IssuerEntity.cikCode",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IssuerEntity.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1897,12 +2481,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "exchangeCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExchangeCode",
+            "rid": "ri.IssuerEntity.exchangeCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.IssuerEntity.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "filingCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FilingCount",
+            "rid": "ri.IssuerEntity.filingCount",
             "status": {
               "type": "active"
             },
@@ -1921,12 +2529,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "incorporationDate": {
+          "isicCode": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "IncorporationDate",
-            "rid": "ri.IssuerEntity.incorporationDate",
+            "displayName": "IsicCode",
+            "rid": "ri.IssuerEntity.isicCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jurisdiction": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Jurisdiction",
+            "rid": "ri.IssuerEntity.jurisdiction",
             "status": {
               "type": "active"
             },
@@ -1945,24 +2565,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "listingExchange": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ListingExchange",
-            "rid": "ri.IssuerEntity.listingExchange",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IssuerEntity.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "seiCode": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SeiCode",
-            "rid": "ri.IssuerEntity.seiCode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IssuerEntity.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2015,7 +2635,7 @@
     "SupplyChokepoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2024,10 +2644,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "exposedIssuers",
-          "cardinality": "MANY",
-          "displayName": "exposedIssuers",
-          "linkTypeRid": "ri.SupplyChokepoint.chokepoint-exposes-issuer.IssuerEntity",
+          "apiName": "issuerEntity",
+          "cardinality": "ONE",
+          "displayName": "issuerEntity",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.IssuerEntity.issuer-chokepoint-exposure.SupplyChokepoint",
           "objectTypeApiName": "IssuerEntity",
           "status": "ACTIVE"
         }
@@ -2036,22 +2657,34 @@
         "aliases": [],
         "apiName": "SupplyChokepoint",
         "datasources": [],
-        "description": "A critical dependency node in the Kabuto supply-chain graph that intersects with Kanjo financial disclosures, linking financial exposure to supply-chain risk.",
-        "displayName": "Supply Chokepoint (供給関所)",
+        "description": "A critical supply-chain dependency node that can disrupt issuer operations, shared with the kabuto supply-chain graph.",
+        "displayName": "Supply Chokepoint",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "chokepointId",
         "properties": {
-          "affectedIssuerCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AffectedIssuerCount",
-            "rid": "ri.SupplyChokepoint.affectedIssuerCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SupplyChokepoint.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chokepointId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChokepointId",
+            "rid": "ri.SupplyChokepoint.chokepointId",
             "status": {
               "type": "active"
             },
@@ -2076,6 +2709,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.SupplyChokepoint.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dependencyType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DependencyType",
+            "rid": "ri.SupplyChokepoint.dependencyType",
             "status": {
               "type": "active"
             },
@@ -2142,18 +2787,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCritical": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsCritical",
-            "rid": "ri.SupplyChokepoint.isCritical",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastAssessedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2166,12 +2799,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "riskSeverity": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RiskSeverity",
-            "rid": "ri.SupplyChokepoint.riskSeverity",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SupplyChokepoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SupplyChokepoint.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "riskScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "RiskScore",
+            "rid": "ri.SupplyChokepoint.riskScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "substitutability": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Substitutability",
+            "rid": "ri.SupplyChokepoint.substitutability",
             "status": {
               "type": "active"
             },
@@ -2205,57 +2874,179 @@
         },
         "rid": "ri.SupplyChokepoint",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "chokepointId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kanjoFinancialDisclosureGraphGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kanjoFinancialDisclosureGraphGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kanjo-financial-disclosure-graph-to-repository-anchor.IssuerEntity",
+          "objectTypeApiName": "IssuerEntity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kanjoFinancialDisclosureGraphDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kanjoFinancialDisclosureGraphDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kanjo-financial-disclosure-graph-to-canonical-parent.IssuerEntity",
+          "objectTypeApiName": "IssuerEntity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKanjo",
-    "description": "Ontology for ingesting, normalizing, and linking public-company financial disclosures (balance sheet, income statement, cash-flow) across JP-GAAP, US-GAAP, and IFRS filings into a content-addressed Ko",
-    "displayName": "Kanjo — Public-Company Financial-Disclosure Knowledge Graph",
+    "description": "Ontology for normalizing public-company financial disclosures (balance sheet, income statement, cash-flow) from SEC EDGAR, JP EDINET, UK Companies House, and EU OAM into a unified kotoba Datom knowled",
+    "displayName": "Kanjo Financial Disclosure Knowledge Graph",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kanjo-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FilingRecord } from './FilingRecord.js';
 import type { ConceptDictionaryEntry } from './ConceptDictionaryEntry.js';
-import type { IntelReport } from './IntelReport.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,23 +19,26 @@ import type {
 export namespace FinancialFact {
   export type PropertyKeys =
     | 'canonicalConcept'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'fiscalPeriod'
+    | 'factId'
+    | 'filingId'
     | 'governanceStatus'
-    | 'normalizedValue'
-    | 'reportedCurrency'
-    | 'reportedValue'
+    | 'ontologyVerificationState'
+    | 'periodStart'
+    | 'repositoryAnchorId'
+    | 'sourceConcept'
     | 'statementType'
+    | 'unitOfMeasure'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'valueAmount';
 
   export interface Links {
-    readonly conceptEntries: ConceptDictionaryEntry.ObjectSet;
+    readonly conceptMappings: ConceptDictionaryEntry.ObjectSet;
     readonly filingRecord: $SingleLinkAccessor<FilingRecord>;
-    readonly intelReport: $SingleLinkAccessor<IntelReport>;
   }
 
   export interface Props {
@@ -46,6 +48,12 @@ export namespace FinancialFact {
      *   display name: 'CanonicalConcept'
      */
     readonly canonicalConcept: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,21 +69,21 @@ export namespace FinancialFact {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FiscalPeriod'
+     *   display name: 'FactId'
      */
-    readonly fiscalPeriod: $PropType['string'] | undefined;
+    readonly factId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'FilingId'
+     */
+    readonly filingId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,27 +93,39 @@ export namespace FinancialFact {
     /**
      *   property status: active
      *
-     *   display name: 'NormalizedValue'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly normalizedValue: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReportedCurrency'
+     *   display name: 'PeriodStart'
      */
-    readonly reportedCurrency: $PropType['string'] | undefined;
+    readonly periodStart: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReportedValue'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reportedValue: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceConcept'
+     */
+    readonly sourceConcept: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'StatementType'
      */
     readonly statementType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnitOfMeasure'
+     */
+    readonly unitOfMeasure: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,6 +138,12 @@ export namespace FinancialFact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValueAmount'
+     */
+    readonly valueAmount: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,17 +165,17 @@ export interface FinancialFact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FinancialFact';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'factId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FinancialFact.ObjectSet;
     props: FinancialFact.Props;
     linksType: FinancialFact.Links;
     strictProps: FinancialFact.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'factId';
     apiName: 'FinancialFact';
-    description: 'A single normalized line-item from a financial statement, mapped to a canonical Kotoba concept so that JP-GAAP, US-GAAP, and IFRS values are comparable.';
-    displayName: 'Financial Fact (財務事実)';
+    description: 'A single normalized line item from a financial statement, mapped to a canonical kotoba concept across JP-GAAP, US-GAAP, and IFRS.';
+    displayName: 'Financial Fact';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,18 +183,17 @@ export interface FinancialFact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      conceptEntries: $ObjectMetadata.Link<ConceptDictionaryEntry, true>;
+      conceptMappings: $ObjectMetadata.Link<ConceptDictionaryEntry, true>;
       filingRecord: $ObjectMetadata.Link<FilingRecord, false>;
-      intelReport: $ObjectMetadata.Link<IntelReport, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'factId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -177,6 +202,12 @@ export interface FinancialFact extends $ObjectTypeDefinition {
        *   display name: 'CanonicalConcept'
        */
       canonicalConcept: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,21 +223,21 @@ export interface FinancialFact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FiscalPeriod'
+       *   display name: 'FactId'
        */
-      fiscalPeriod: $PropertyDef<'string', 'nullable', 'single'>;
+      factId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FilingId'
+       */
+      filingId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,27 +247,39 @@ export interface FinancialFact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NormalizedValue'
+       *   display name: 'OntologyVerificationState'
        */
-      normalizedValue: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportedCurrency'
+       *   display name: 'PeriodStart'
        */
-      reportedCurrency: $PropertyDef<'string', 'nullable', 'single'>;
+      periodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportedValue'
+       *   display name: 'RepositoryAnchorId'
        */
-      reportedValue: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceConcept'
+       */
+      sourceConcept: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'StatementType'
        */
       statementType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnitOfMeasure'
+       */
+      unitOfMeasure: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,10 +292,16 @@ export interface FinancialFact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValueAmount'
+       */
+      valueAmount: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.FinancialFact';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'factId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +311,7 @@ export const FinancialFact = {
   type: 'object',
   apiName: 'FinancialFact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'factId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FinancialFact',

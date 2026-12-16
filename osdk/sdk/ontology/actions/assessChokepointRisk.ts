@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace assessChokepointRisk {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedIssuerCount: {
-      displayName: 'AffectedIssuerCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    chokepointId: {
+      displayName: 'ChokepointId';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     chokepointName: {
       displayName: 'ChokepointName';
@@ -29,6 +35,12 @@ export namespace assessChokepointRisk {
       nullable: false;
       type: 'timestamp';
     };
+    dependencyType: {
+      displayName: 'DependencyType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
@@ -38,7 +50,7 @@ export namespace assessChokepointRisk {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     executionMode: {
@@ -59,23 +71,35 @@ export namespace assessChokepointRisk {
       nullable: false;
       type: 'string';
     };
-    isCritical: {
-      displayName: 'IsCritical';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     lastAssessedAt: {
       displayName: 'LastAssessedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    riskSeverity: {
-      displayName: 'RiskSeverity';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    riskScore: {
+      displayName: 'RiskScore';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
+    };
+    substitutability: {
+      displayName: 'Substitutability';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,18 +116,22 @@ export namespace assessChokepointRisk {
   };
 
   /**
-   * Re-evaluate the risk severity and issuer exposure for a supply chokepoint by cross-referencing Kabuto dependency-graph data with Kanjo financial disclosures.
+   * Recomputes the risk score for a supply chokepoint based on issuer exposure concentration, substitutability analysis, and geographic risk factors.
    */
   export interface Params {
-    readonly affectedIssuerCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly chokepointId: ActionParam.PrimitiveType<'string'>;
 
     readonly chokepointName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly dependencyType: ActionParam.PrimitiveType<'string'>;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -111,11 +139,15 @@ export namespace assessChokepointRisk {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCritical?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly lastAssessedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly riskSeverity: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly riskScore: ActionParam.PrimitiveType<'double'>;
+
+    readonly substitutability?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +157,7 @@ export namespace assessChokepointRisk {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-evaluate the risk severity and issuer exposure for a supply chokepoint by cross-referencing Kabuto dependency-graph data with Kanjo financial disclosures.
+     * Recomputes the risk score for a supply chokepoint based on issuer exposure concentration, substitutability analysis, and geographic risk factors.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: assessChokepointRisk.Params,
@@ -140,30 +172,34 @@ export namespace assessChokepointRisk {
 }
 
 /**
- * Re-evaluate the risk severity and issuer exposure for a supply chokepoint by cross-referencing Kabuto dependency-graph data with Kanjo financial disclosures.
+ * Recomputes the risk score for a supply chokepoint based on issuer exposure concentration, substitutability analysis, and geographic risk factors.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} affectedIssuerCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} chokepointId
  * @param {ActionParam.PrimitiveType<"string">} chokepointName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} dependencyType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} [geographicRegion]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCritical]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastAssessedAt]
- * @param {ActionParam.PrimitiveType<"integer">} riskSeverity
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} riskScore
+ * @param {ActionParam.PrimitiveType<"double">} [substitutability]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface assessChokepointRisk extends ActionDefinition<assessChokepointRisk.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'assessChokepointRisk';
-    description: 'Re-evaluate the risk severity and issuer exposure for a supply chokepoint by cross-referencing Kabuto dependency-graph data with Kanjo financial disclosures.';
+    description: 'Recomputes the risk score for a supply chokepoint based on issuer exposure concentration, substitutability analysis, and geographic risk factors.';
     displayName: 'Assess Chokepoint Risk';
     modifiedEntities: {
       SupplyChokepoint: {

@@ -3,6 +3,7 @@ export {
   extractFinancialFacts,
   generateIntelReport,
   publishConceptDictionary,
+  publishIntelReport,
   registerFiling,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -14,8 +15,10 @@ export {
   ConceptDictionaryEntry,
   FilingRecord,
   FinancialFact,
+  RepositoryAnchor,
   IntelReport,
   IssuerEntity,
+  SekaiShushuDomain,
   SupplyChokepoint,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

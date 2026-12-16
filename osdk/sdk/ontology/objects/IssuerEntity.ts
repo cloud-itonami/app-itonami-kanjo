@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FilingRecord } from './FilingRecord.js';
 import type { SupplyChokepoint } from './SupplyChokepoint.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +20,37 @@ import type {
 
 export namespace IssuerEntity {
   export type PropertyKeys =
-    | 'cikCode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'exchangeCode'
     | 'executionMode'
+    | 'filingCount'
     | 'governanceStatus'
-    | 'incorporationDate'
+    | 'isicCode'
+    | 'jurisdiction'
     | 'legalName'
-    | 'listingExchange'
-    | 'seiCode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'tickerSymbol'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly chokepointExposures: SupplyChokepoint.ObjectSet;
     readonly filingRecords: FilingRecord.ObjectSet;
-    readonly supplyChokepoint: $SingleLinkAccessor<SupplyChokepoint>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CikCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cikCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,9 +72,21 @@ export namespace IssuerEntity {
     /**
      *   property status: active
      *
+     *   display name: 'ExchangeCode'
+     */
+    readonly exchangeCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FilingCount'
+     */
+    readonly filingCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -77,9 +96,15 @@ export namespace IssuerEntity {
     /**
      *   property status: active
      *
-     *   display name: 'IncorporationDate'
+     *   display name: 'IsicCode'
      */
-    readonly incorporationDate: $PropType['timestamp'] | undefined;
+    readonly isicCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Jurisdiction'
+     */
+    readonly jurisdiction: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,15 +114,15 @@ export namespace IssuerEntity {
     /**
      *   property status: active
      *
-     *   display name: 'ListingExchange'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly listingExchange: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeiCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly seiCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,8 +171,8 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
     strictProps: IssuerEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IssuerEntity';
-    description: 'A publicly listed company that files regulatory disclosures, identified by its exchange listing and CIK/SEI code.';
-    displayName: 'Issuer Entity (発行者)';
+    description: 'A publicly listed company whose financial statements are ingested from primary disclosure filings.';
+    displayName: 'Issuer Entity';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,14 +180,16 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      chokepointExposures: $ObjectMetadata.Link<SupplyChokepoint, true>;
       filingRecords: $ObjectMetadata.Link<FilingRecord, true>;
-      supplyChokepoint: $ObjectMetadata.Link<SupplyChokepoint, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +198,9 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CikCode'
+       *   display name: 'CanonicalTargetId'
        */
-      cikCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +222,21 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExchangeCode'
+       */
+      exchangeCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FilingCount'
+       */
+      filingCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,9 +246,15 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IncorporationDate'
+       *   display name: 'IsicCode'
        */
-      incorporationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Jurisdiction'
+       */
+      jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,15 +264,15 @@ export interface IssuerEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ListingExchange'
+       *   display name: 'OntologyVerificationState'
        */
-      listingExchange: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeiCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      seiCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

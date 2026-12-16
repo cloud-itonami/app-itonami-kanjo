@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,110 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kanjo under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objFilingRecord = defineObject({
-  apiName: "FilingRecord",
-  displayName: "Filing Record (提出書)",
-  pluralDisplayName: "Filing Record (提出書)s",
-  description: "A primary regulatory filing (10-K, 20-Q, 20-F, 有価証券報告書, etc.) submitted by a listed company to a securities regulator.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    regulatorCode: str(),
-    formType: str(),
-    filingDate: ts(),
-    accessionNumber: str(),
-    jurisdiction: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFinancialFact = defineObject({
-  apiName: "FinancialFact",
-  displayName: "Financial Fact (財務事実)",
-  pluralDisplayName: "Financial Fact (財務事実)s",
-  description: "A single normalized line-item from a financial statement, mapped to a canonical Kotoba concept so that JP-GAAP, US-GAAP, and IFRS values are comparable.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    canonicalConcept: str(),
-    reportedValue: dbl(),
-    reportedCurrency: str(),
-    normalizedValue: dbl(),
-    fiscalPeriod: str(),
-    statementType: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
 export const objIssuerEntity = defineObject({
   apiName: "IssuerEntity",
-  displayName: "Issuer Entity (発行者)",
-  pluralDisplayName: "Issuer Entity (発行者)s",
-  description: "A publicly listed company that files regulatory disclosures, identified by its exchange listing and CIK/SEI code.",
+  displayName: "Issuer Entity",
+  pluralDisplayName: "Issuer Entitys",
+  description: "A publicly listed company whose financial statements are ingested from primary disclosure filings.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -142,64 +136,76 @@ export const objIssuerEntity = defineObject({
     entityId: str(),
     legalName: str(),
     tickerSymbol: str(),
-    cikCode: str(),
-    seiCode: str(),
-    listingExchange: str(),
-    incorporationDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    exchangeCode: str(),
+    jurisdiction: str(),
+    isicCode: str(),
+    filingCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objConceptDictionaryEntry = defineObject({
-  apiName: "ConceptDictionaryEntry",
-  displayName: "Concept Dictionary Entry (概念辞書)",
-  pluralDisplayName: "Concept Dictionary Entry (概念辞書)s",
-  description: "A canonical Kotoba concept definition that maps raw XBRL tags from multiple GAAP frameworks to a single normalized concept.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objFilingRecord = defineObject({
+  apiName: "FilingRecord",
+  displayName: "Filing Record",
+  pluralDisplayName: "Filing Records",
+  description: "A primary disclosure filing (10-K, 20-Q, 20-F, 有価証券報告書, etc.) registered from an authoritative source.",
+  primaryKeyPropertyApiName: "filingId",
+  titlePropertyApiName: "filingId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    filingId: str(),
+    formType: str(),
+    sourceRegistry: str(),
+    filingDate: ts(),
+    fiscalPeriodEnd: ts(),
+    currencyCode: str(),
+    isVerified: bool(),
     entityId: str(),
-    conceptKey: str(),
-    displayName: str(),
-    description: str(),
-    sourceGaapTags: str(),
-    version: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    reportId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objIntelReport = defineObject({
-  apiName: "IntelReport",
-  displayName: "Intelligence Report (インテリジェンス報告)",
-  pluralDisplayName: "Intelligence Report (インテリジェンス報告)s",
-  description: "An analytical report generated by Kanjo from ingested financial facts, summarizing trends, anomalies, or cross-entity comparisons.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objFinancialFact = defineObject({
+  apiName: "FinancialFact",
+  displayName: "Financial Fact",
+  pluralDisplayName: "Financial Facts",
+  description: "A single normalized line item from a financial statement, mapped to a canonical kotoba concept across JP-GAAP, US-GAAP, and IFRS.",
+  primaryKeyPropertyApiName: "factId",
+  titlePropertyApiName: "factId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    reportTitle: str(),
-    reportType: str(),
-    generatedAt: ts(),
-    confidenceScore: dbl(),
-    isPublished: bool(),
-    summaryText: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    factId: str(),
+    canonicalConcept: str(),
+    sourceConcept: str(),
+    statementType: str(),
+    valueAmount: dbl(),
+    unitOfMeasure: str(),
+    periodStart: ts(),
+    filingId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,31 +213,92 @@ export const objIntelReport = defineObject({
 
 export const objSupplyChokepoint = defineObject({
   apiName: "SupplyChokepoint",
-  displayName: "Supply Chokepoint (供給関所)",
-  pluralDisplayName: "Supply Chokepoint (供給関所)s",
-  description: "A critical dependency node in the Kabuto supply-chain graph that intersects with Kanjo financial disclosures, linking financial exposure to supply-chain risk.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  displayName: "Supply Chokepoint",
+  pluralDisplayName: "Supply Chokepoints",
+  description: "A critical supply-chain dependency node that can disrupt issuer operations, shared with the kabuto supply-chain graph.",
+  primaryKeyPropertyApiName: "chokepointId",
+  titlePropertyApiName: "chokepointId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    chokepointId: str(),
     chokepointName: str(),
-    riskSeverity: int(),
-    affectedIssuerCount: int(),
-    lastAssessedAt: ts(),
-    isCritical: bool(),
+    dependencyType: str(),
+    riskScore: dbl(),
     geographicRegion: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    substitutability: dbl(),
+    lastAssessedAt: ts(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkIssuerFilesFiling = defineLink({
-  apiName: "issuerFilesFiling",
+export const objIntelReport = defineObject({
+  apiName: "IntelReport",
+  displayName: "Intel Report",
+  pluralDisplayName: "Intel Reports",
+  description: "A generated intelligence report synthesizing financial facts, filing records, and chokepoint risks into a publishable disclosure artifact.",
+  primaryKeyPropertyApiName: "reportId",
+  titlePropertyApiName: "reportId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    reportId: str(),
+    reportTitle: str(),
+    reportBody: str(),
+    generatedAt: ts(),
+    factCount: int(),
+    chokepointCount: int(),
+    isPublished: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objConceptDictionaryEntry = defineObject({
+  apiName: "ConceptDictionaryEntry",
+  displayName: "Concept Dictionary Entry",
+  pluralDisplayName: "Concept Dictionary Entrys",
+  description: "A canonical concept mapping entry that normalizes source-specific XBRL tags to a unified kotoba concept namespace.",
+  primaryKeyPropertyApiName: "entryId",
+  titlePropertyApiName: "entryId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entryId: str(),
+    canonicalConcept: str(),
+    sourceGaap: str(),
+    sourceTag: str(),
+    mappingConfidence: dbl(),
+    isAutoMapped: bool(),
+    lastMappedAt: ts(),
+    factId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkIssuerFiling = defineLink({
+  apiName: "issuerFiling",
   one: {
     object: objIssuerEntity,
     metadata: {
@@ -253,8 +320,8 @@ export const linkIssuerFilesFiling = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFilingContainsFact = defineLink({
-  apiName: "filingContainsFact",
+export const linkFilingFinancialFact = defineLink({
+  apiName: "filingFinancialFact",
   one: {
     object: objFilingRecord,
     metadata: {
@@ -273,17 +340,17 @@ export const linkFilingContainsFact = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "filingId",
 });
 
-export const linkFactMapsToConcept = defineLink({
-  apiName: "factMapsToConcept",
+export const linkFinancialFactConceptMapping = defineLink({
+  apiName: "financialFactConceptMapping",
   one: {
     object: objFinancialFact,
     metadata: {
-      apiName: "conceptEntries",
-      displayName: "conceptEntries",
-      pluralDisplayName: "conceptEntries",
+      apiName: "conceptMappings",
+      displayName: "conceptMappings",
+      pluralDisplayName: "conceptMappings",
       visibility: "NORMAL",
     },
   },
@@ -296,22 +363,45 @@ export const linkFactMapsToConcept = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "factId",
 });
 
-export const linkReportAnalyzesFacts = defineLink({
-  apiName: "reportAnalyzesFacts",
+export const linkIssuerChokepointExposure = defineLink({
+  apiName: "issuerChokepointExposure",
   one: {
-    object: objIntelReport,
+    object: objIssuerEntity,
     metadata: {
-      apiName: "analyzedFacts",
-      displayName: "analyzedFacts",
-      pluralDisplayName: "analyzedFacts",
+      apiName: "chokepointExposures",
+      displayName: "chokepointExposures",
+      pluralDisplayName: "chokepointExposures",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFinancialFact,
+    object: objSupplyChokepoint,
+    metadata: {
+      apiName: "issuerEntity",
+      displayName: "issuerEntity",
+      pluralDisplayName: "issuerEntity",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkIntelReportSourceFiling = defineLink({
+  apiName: "intelReportSourceFiling",
+  one: {
+    object: objIntelReport,
+    metadata: {
+      apiName: "sourceFilings",
+      displayName: "sourceFilings",
+      pluralDisplayName: "sourceFilings",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFilingRecord,
     metadata: {
       apiName: "intelReport",
       displayName: "intelReport",
@@ -319,42 +409,65 @@ export const linkReportAnalyzesFacts = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "reportId",
 });
 
-export const linkChokepointExposesIssuer = defineLink({
-  apiName: "chokepointExposesIssuer",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kanjoFinancialDisclosureGraphToRepositoryAnchor",
   one: {
-    object: objSupplyChokepoint,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "exposedIssuers",
-      displayName: "exposedIssuers",
-      pluralDisplayName: "exposedIssuers",
+      apiName: "kanjoFinancialDisclosureGraphGovernedRecords",
+      displayName: "kanjoFinancialDisclosureGraphGovernedRecords",
+      pluralDisplayName: "kanjoFinancialDisclosureGraphGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIssuerEntity,
     metadata: {
-      apiName: "supplyChokepoint",
-      displayName: "supplyChokepoint",
-      pluralDisplayName: "supplyChokepoint",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kanjoFinancialDisclosureGraphToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kanjoFinancialDisclosureGraphDomainItems",
+      displayName: "kanjoFinancialDisclosureGraphDomainItems",
+      pluralDisplayName: "kanjoFinancialDisclosureGraphDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIssuerEntity,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterFiling = defineCreateObjectAction({
   objectType: objFilingRecord,
   apiName: "register-filing",
   displayName: "Register Filing",
-  description: "Ingest a new regulatory filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM and register it as a content-addressed Kotoba Datom.",
+  description: "Registers a new primary disclosure filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM, computing the validation digest and setting egress posture.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    regulatorCode: reqStr(),
+    filingId: reqStr(),
     formType: reqStr(),
+    sourceRegistry: reqStr(),
     filingDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -368,51 +481,13 @@ export const actionExtractFinancialFacts = defineCreateObjectAction({
   objectType: objFinancialFact,
   apiName: "extract-financial-facts",
   displayName: "Extract Financial Facts",
-  description: "Parse XBRL line items from a registered filing and create normalized FinancialFact Datoms mapped to canonical Kotoba concepts.",
+  description: "Parses XBRL data from a registered filing and extracts each line item as a normalized FinancialFact, applying concept dictionary mappings for cross-GAAP reconciliation.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    factId: reqStr(),
     canonicalConcept: reqStr(),
-    reportedValue: reqDbl(),
-    reportedCurrency: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishConceptDictionary = defineCreateObjectAction({
-  objectType: objConceptDictionaryEntry,
-  apiName: "publish-concept-dictionary",
-  displayName: "Publish Concept Dictionary",
-  description: "Publish or update a version of the canonical concept dictionary, ensuring JP-GAAP, US-GAAP, and IFRS tag mappings remain current.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    conceptKey: reqStr(),
-    displayName: reqStr(),
-    description: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateIntelReport = defineCreateObjectAction({
-  objectType: objIntelReport,
-  apiName: "generate-intel-report",
-  displayName: "Generate Intelligence Report",
-  description: "Run analytical methods (trend analysis, anomaly detection, peer comparison) over ingested financial facts and produce a new IntelReport.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    reportTitle: reqStr(),
-    reportType: reqStr(),
-    generatedAt: reqTs(),
+    sourceConcept: reqStr(),
+    statementType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -425,13 +500,70 @@ export const actionAssessChokepointRisk = defineCreateObjectAction({
   objectType: objSupplyChokepoint,
   apiName: "assess-chokepoint-risk",
   displayName: "Assess Chokepoint Risk",
-  description: "Re-evaluate the risk severity and issuer exposure for a supply chokepoint by cross-referencing Kabuto dependency-graph data with Kanjo financial disclosures.",
+  description: "Recomputes the risk score for a supply chokepoint based on issuer exposure concentration, substitutability analysis, and geographic risk factors.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    chokepointId: reqStr(),
     chokepointName: reqStr(),
-    riskSeverity: reqInt(),
-    affectedIssuerCount: reqInt(),
+    dependencyType: reqStr(),
+    riskScore: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateIntelReport = defineCreateObjectAction({
+  objectType: objIntelReport,
+  apiName: "generate-intel-report",
+  displayName: "Generate Intel Report",
+  description: "Synthesizes financial facts, filing records, and chokepoint risk assessments into a structured intelligence report for a given issuer entity.",
+  status: "active",
+  parameterConfiguration: {
+    reportId: reqStr(),
+    reportTitle: reqStr(),
+    reportBody: reqStr(),
+    generatedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishConceptDictionary = defineCreateObjectAction({
+  objectType: objConceptDictionaryEntry,
+  apiName: "publish-concept-dictionary",
+  displayName: "Publish Concept Dictionary",
+  description: "Publishes a batch of concept dictionary entries to the kotoba mesh, making canonical XBRL-to-kotoba mappings available to downstream consumers.",
+  status: "active",
+  parameterConfiguration: {
+    entryId: reqStr(),
+    canonicalConcept: reqStr(),
+    sourceGaap: reqStr(),
+    sourceTag: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishIntelReport = defineCreateObjectAction({
+  objectType: objIntelReport,
+  apiName: "publish-intel-report",
+  displayName: "Publish Intel Report",
+  description: "Publishes a generated intel report via the autonomous self-publish pipeline (ADR-2606032000), computing the publication digest and marking the report as published.",
+  status: "active",
+  parameterConfiguration: {
+    reportId: reqStr(),
+    reportTitle: reqStr(),
+    reportBody: reqStr(),
+    generatedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
