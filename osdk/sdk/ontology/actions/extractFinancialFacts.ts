@@ -17,6 +17,12 @@ export namespace extractFinancialFacts {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,20 +35,20 @@ export namespace extractFinancialFacts {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    fiscalPeriod: {
-      displayName: 'FiscalPeriod';
+    factId: {
+      displayName: 'FactId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    filingId: {
+      displayName: 'FilingId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -53,26 +59,38 @@ export namespace extractFinancialFacts {
       nullable: false;
       type: 'string';
     };
-    normalizedValue: {
-      displayName: 'NormalizedValue';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
-    reportedCurrency: {
-      displayName: 'ReportedCurrency';
+    periodStart: {
+      displayName: 'PeriodStart';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceConcept: {
+      displayName: 'SourceConcept';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    reportedValue: {
-      displayName: 'ReportedValue';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     statementType: {
       displayName: 'StatementType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    unitOfMeasure: {
+      displayName: 'UnitOfMeasure';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -89,43 +107,57 @@ export namespace extractFinancialFacts {
       nullable: false;
       type: 'string';
     };
+    valueAmount: {
+      displayName: 'ValueAmount';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
   };
 
   /**
-   * Parse XBRL line items from a registered filing and create normalized FinancialFact Datoms mapped to canonical Kotoba concepts.
+   * Parses XBRL data from a registered filing and extracts each line item as a normalized FinancialFact, applying concept dictionary mappings for cross-GAAP reconciliation.
    */
   export interface Params {
     readonly canonicalConcept: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fiscalPeriod?: ActionParam.PrimitiveType<'string'> | null;
+    readonly factId: ActionParam.PrimitiveType<'string'>;
+
+    readonly filingId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly normalizedValue?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reportedCurrency: ActionParam.PrimitiveType<'string'>;
+    readonly periodStart?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly reportedValue: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly statementType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceConcept: ActionParam.PrimitiveType<'string'>;
+
+    readonly statementType: ActionParam.PrimitiveType<'string'>;
+
+    readonly unitOfMeasure?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly valueAmount?: ActionParam.PrimitiveType<'double'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Parse XBRL line items from a registered filing and create normalized FinancialFact Datoms mapped to canonical Kotoba concepts.
+     * Parses XBRL data from a registered filing and extracts each line item as a normalized FinancialFact, applying concept dictionary mappings for cross-GAAP reconciliation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: extractFinancialFacts.Params,
@@ -140,30 +172,34 @@ export namespace extractFinancialFacts {
 }
 
 /**
- * Parse XBRL line items from a registered filing and create normalized FinancialFact Datoms mapped to canonical Kotoba concepts.
+ * Parses XBRL data from a registered filing and extracts each line item as a normalized FinancialFact, applying concept dictionary mappings for cross-GAAP reconciliation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} canonicalConcept
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [fiscalPeriod]
+ * @param {ActionParam.PrimitiveType<"string">} factId
+ * @param {ActionParam.PrimitiveType<"string">} [filingId]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [normalizedValue]
- * @param {ActionParam.PrimitiveType<"string">} reportedCurrency
- * @param {ActionParam.PrimitiveType<"double">} reportedValue
- * @param {ActionParam.PrimitiveType<"string">} [statementType]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [periodStart]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceConcept
+ * @param {ActionParam.PrimitiveType<"string">} statementType
+ * @param {ActionParam.PrimitiveType<"string">} [unitOfMeasure]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"double">} [valueAmount]
  */
 export interface extractFinancialFacts extends ActionDefinition<extractFinancialFacts.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'extractFinancialFacts';
-    description: 'Parse XBRL line items from a registered filing and create normalized FinancialFact Datoms mapped to canonical Kotoba concepts.';
+    description: 'Parses XBRL data from a registered filing and extracts each line item as a normalized FinancialFact, applying concept dictionary mappings for cross-GAAP reconciliation.';
     displayName: 'Extract Financial Facts';
     modifiedEntities: {
       FinancialFact: {

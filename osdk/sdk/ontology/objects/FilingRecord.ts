@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IssuerEntity } from './IssuerEntity.js';
 import type { FinancialFact } from './FinancialFact.js';
+import type { IntelReport } from './IntelReport.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,22 +19,28 @@ import type {
 
 export namespace FilingRecord {
   export type PropertyKeys =
-    | 'accessionNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'filingDate'
+    | 'filingId'
+    | 'fiscalPeriodEnd'
     | 'formType'
     | 'governanceStatus'
     | 'isVerified'
-    | 'jurisdiction'
-    | 'regulatorCode'
+    | 'ontologyVerificationState'
+    | 'reportId'
+    | 'repositoryAnchorId'
+    | 'sourceRegistry'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly financialFacts: FinancialFact.ObjectSet;
+    readonly intelReport: $SingleLinkAccessor<IntelReport>;
     readonly issuerEntity: $SingleLinkAccessor<IssuerEntity>;
   }
 
@@ -41,15 +48,21 @@ export namespace FilingRecord {
     /**
      *   property status: active
      *
-     *   display name: 'AccessionNumber'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly accessionNumber: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrencyCode'
+     */
+    readonly currencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,7 +74,7 @@ export namespace FilingRecord {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,6 +87,18 @@ export namespace FilingRecord {
      *   display name: 'FilingDate'
      */
     readonly filingDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FilingId'
+     */
+    readonly filingId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'FiscalPeriodEnd'
+     */
+    readonly fiscalPeriodEnd: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +120,27 @@ export namespace FilingRecord {
     /**
      *   property status: active
      *
-     *   display name: 'Jurisdiction'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jurisdiction: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegulatorCode'
+     *   display name: 'ReportId'
      */
-    readonly regulatorCode: $PropType['string'] | undefined;
+    readonly reportId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRegistry'
+     */
+    readonly sourceRegistry: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,17 +174,17 @@ export interface FilingRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FilingRecord';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'filingId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FilingRecord.ObjectSet;
     props: FilingRecord.Props;
     linksType: FilingRecord.Links;
     strictProps: FilingRecord.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'filingId';
     apiName: 'FilingRecord';
-    description: 'A primary regulatory filing (10-K, 20-Q, 20-F, 有価証券報告書, etc.) submitted by a listed company to a securities regulator.';
-    displayName: 'Filing Record (提出書)';
+    description: 'A primary disclosure filing (10-K, 20-Q, 20-F, 有価証券報告書, etc.) registered from an authoritative source.';
+    displayName: 'Filing Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,31 +192,38 @@ export interface FilingRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       financialFacts: $ObjectMetadata.Link<FinancialFact, true>;
+      intelReport: $ObjectMetadata.Link<IntelReport, false>;
       issuerEntity: $ObjectMetadata.Link<IssuerEntity, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'filingId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AccessionNumber'
+       *   display name: 'CanonicalTargetId'
        */
-      accessionNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrencyCode'
+       */
+      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,7 +235,7 @@ export interface FilingRecord extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,6 +248,18 @@ export interface FilingRecord extends $ObjectTypeDefinition {
        *   display name: 'FilingDate'
        */
       filingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FilingId'
+       */
+      filingId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FiscalPeriodEnd'
+       */
+      fiscalPeriodEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +281,27 @@ export interface FilingRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Jurisdiction'
+       *   display name: 'OntologyVerificationState'
        */
-      jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegulatorCode'
+       *   display name: 'ReportId'
        */
-      regulatorCode: $PropertyDef<'string', 'nullable', 'single'>;
+      reportId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRegistry'
+       */
+      sourceRegistry: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +317,7 @@ export interface FilingRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.FilingRecord';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'filingId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +327,7 @@ export const FilingRecord = {
   type: 'object',
   apiName: 'FilingRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'filingId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FilingRecord',

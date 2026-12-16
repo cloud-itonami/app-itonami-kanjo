@@ -1,0 +1,60 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-kanjo
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.kanjofinancialdisclosuregraph.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-kanjo")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 8)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 9496)
+    (:md/sha256 "321a2f6291e803d3935f578bddf3f1cedaffaf424d555baf3cbbc952714f463a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MATURITY.md")
+    (:md/role :doc)
+    (:md/bytes 4272)
+    (:md/sha256 "c9af04901eb4e3f089755450f0ce7a6fcdb347aa2ff33b4919edfcfd08113ce8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2581)
+    (:md/sha256 "0fdacaf1ce9190705d911d31b139c99d071653df491a395f0862e7017c0a604f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/adr/0002-atproto-social-layer.md")
+    (:md/role :adr)
+    (:md/bytes 4031)
+    (:md/sha256 "2f88f0f51ad68f61c73be8f2c6c1cdcd92c37973d09a66cc04071f201ec11fc9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/adr/0003-supply-chain-depgraph.md")
+    (:md/role :adr)
+    (:md/bytes 3708)
+    (:md/sha256 "fc0968e05abdeefbb2bdb26d1fac91a2990101d11c5041b76477189d7a848ef5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/adr/0004-multicurrency-dart-cninfo.md")
+    (:md/role :adr)
+    (:md/bytes 2777)
+    (:md/sha256 "8a8215047e9909bad935c0cb503b784f1b58a983953df76ffc588f9283f6a223"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/adr/0005-government-economy-join.md")
+    (:md/role :adr)
+    (:md/bytes 5610)
+    (:md/sha256 "a78c9109615b9b82aab8cd49153d567373e4f77fcc05c83df150ddbd5cf121e1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "docs/adr/0006-autonomous-self-publish.md")
+    (:md/role :adr)
+    (:md/bytes 3250)
+    (:md/sha256 "eb4d6ee25359b2149ed760c904893cc31076121be3605ea09429d6d8bdfcb9ca"))
+
+)

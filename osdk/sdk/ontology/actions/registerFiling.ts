@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerFiling {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accessionNumber: {
-      displayName: 'AccessionNumber';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -23,6 +23,12 @@ export namespace registerFiling {
       nullable: false;
       type: 'timestamp';
     };
+    currencyCode: {
+      displayName: 'CurrencyCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
@@ -32,7 +38,7 @@ export namespace registerFiling {
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     executionMode: {
@@ -45,6 +51,18 @@ export namespace registerFiling {
       displayName: 'FilingDate';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    filingId: {
+      displayName: 'FilingId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    fiscalPeriodEnd: {
+      displayName: 'FiscalPeriodEnd';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     formType: {
@@ -65,14 +83,26 @@ export namespace registerFiling {
       nullable: true;
       type: 'boolean';
     };
-    jurisdiction: {
-      displayName: 'Jurisdiction';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    regulatorCode: {
-      displayName: 'RegulatorCode';
+    reportId: {
+      displayName: 'ReportId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceRegistry: {
+      displayName: 'SourceRegistry';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,20 +122,26 @@ export namespace registerFiling {
   };
 
   /**
-   * Ingest a new regulatory filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM and register it as a content-addressed Kotoba Datom.
+   * Registers a new primary disclosure filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM, computing the validation digest and setting egress posture.
    */
   export interface Params {
-    readonly accessionNumber?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly currencyCode?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly filingDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly filingId: ActionParam.PrimitiveType<'string'>;
+
+    readonly fiscalPeriodEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly formType: ActionParam.PrimitiveType<'string'>;
 
@@ -113,9 +149,13 @@ export namespace registerFiling {
 
     readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly jurisdiction?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly regulatorCode: ActionParam.PrimitiveType<'string'>;
+    readonly reportId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceRegistry: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +165,7 @@ export namespace registerFiling {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingest a new regulatory filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM and register it as a content-addressed Kotoba Datom.
+     * Registers a new primary disclosure filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM, computing the validation digest and setting egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerFiling.Params,
@@ -140,30 +180,35 @@ export namespace registerFiling {
 }
 
 /**
- * Ingest a new regulatory filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM and register it as a content-addressed Kotoba Datom.
+ * Registers a new primary disclosure filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM, computing the validation digest and setting egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [accessionNumber]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [currencyCode]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} filingDate
+ * @param {ActionParam.PrimitiveType<"string">} filingId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [fiscalPeriodEnd]
  * @param {ActionParam.PrimitiveType<"string">} formType
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} [jurisdiction]
- * @param {ActionParam.PrimitiveType<"string">} regulatorCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [reportId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceRegistry
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerFiling extends ActionDefinition<registerFiling.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerFiling';
-    description: 'Ingest a new regulatory filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM and register it as a content-addressed Kotoba Datom.';
+    description: 'Registers a new primary disclosure filing from SEC EDGAR, JP EDINET, UK Companies House, or EU OAM, computing the validation digest and setting egress posture.';
     displayName: 'Register Filing';
     modifiedEntities: {
       FilingRecord: {

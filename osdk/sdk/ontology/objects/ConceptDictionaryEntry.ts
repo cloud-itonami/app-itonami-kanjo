@@ -17,19 +17,23 @@ import type {
 
 export namespace ConceptDictionaryEntry {
   export type PropertyKeys =
-    | 'conceptKey'
+    | 'canonicalConcept'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'description'
-    | 'displayName'
     | 'egressPermitted'
-    | 'entityId'
+    | 'entryId'
     | 'executionMode'
+    | 'factId'
     | 'governanceStatus'
-    | 'isActive'
-    | 'sourceGaapTags'
+    | 'isAutoMapped'
+    | 'lastMappedAt'
+    | 'mappingConfidence'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceGaap'
+    | 'sourceTag'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'version';
+    | 'validationDigest';
 
   export interface Links {
     readonly financialFact: $SingleLinkAccessor<FinancialFact>;
@@ -39,9 +43,15 @@ export namespace ConceptDictionaryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'ConceptKey'
+     *   display name: 'CanonicalConcept'
      */
-    readonly conceptKey: $PropType['string'] | undefined;
+    readonly canonicalConcept: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,27 +61,15 @@ export namespace ConceptDictionaryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'Description'
-     */
-    readonly description: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DisplayName'
-     */
-    readonly displayName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EntryId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entryId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,21 +79,57 @@ export namespace ConceptDictionaryEntry {
     /**
      *   property status: active
      *
+     *   display name: 'FactId'
+     */
+    readonly factId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsAutoMapped'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isAutoMapped: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceGaapTags'
+     *   display name: 'LastMappedAt'
      */
-    readonly sourceGaapTags: $PropType['string'] | undefined;
+    readonly lastMappedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MappingConfidence'
+     */
+    readonly mappingConfidence: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceGaap'
+     */
+    readonly sourceGaap: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceTag'
+     */
+    readonly sourceTag: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -108,12 +142,6 @@ export namespace ConceptDictionaryEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Version'
-     */
-    readonly version: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -135,17 +163,17 @@ export interface ConceptDictionaryEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ConceptDictionaryEntry';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'entryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ConceptDictionaryEntry.ObjectSet;
     props: ConceptDictionaryEntry.Props;
     linksType: ConceptDictionaryEntry.Links;
     strictProps: ConceptDictionaryEntry.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'entryId';
     apiName: 'ConceptDictionaryEntry';
-    description: 'A canonical Kotoba concept definition that maps raw XBRL tags from multiple GAAP frameworks to a single normalized concept.';
-    displayName: 'Concept Dictionary Entry (概念辞書)';
+    description: 'A canonical concept mapping entry that normalizes source-specific XBRL tags to a unified kotoba concept namespace.';
+    displayName: 'Concept Dictionary Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +181,30 @@ export interface ConceptDictionaryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       financialFact: $ObjectMetadata.Link<FinancialFact, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'entryId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConceptKey'
+       *   display name: 'CanonicalConcept'
        */
-      conceptKey: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalConcept: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,27 +214,15 @@ export interface ConceptDictionaryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Description'
-       */
-      description: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DisplayName'
-       */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EntryId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,21 +232,57 @@ export interface ConceptDictionaryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FactId'
+       */
+      factId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsAutoMapped'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAutoMapped: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceGaapTags'
+       *   display name: 'LastMappedAt'
        */
-      sourceGaapTags: $PropertyDef<'string', 'nullable', 'single'>;
+      lastMappedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MappingConfidence'
+       */
+      mappingConfidence: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceGaap'
+       */
+      sourceGaap: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceTag'
+       */
+      sourceTag: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,16 +295,10 @@ export interface ConceptDictionaryEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Version'
-       */
-      version: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.ConceptDictionaryEntry';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'entryId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +308,7 @@ export const ConceptDictionaryEntry = {
   type: 'object',
   apiName: 'ConceptDictionaryEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'entryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ConceptDictionaryEntry',
